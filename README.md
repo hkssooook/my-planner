@@ -125,7 +125,6 @@ npm run dev        # 개발 서버 실행 → 터미널에 나오는 주소(보�
 |---|---|
 | 회원가입 / 로그인 | 첫 화면에서 이메일과 비밀번호(6자 이상)로 로그인. 처음이면 아래 `회원가입`을 눌러 계정을 만듦. 로그인은 새로 고쳐도 유지됨 |
 | 로그아웃 | 상단 바 맨 오른쪽 내 이메일 옆의 `로그아웃`. 저장 안 한 변경이 있으면 한 번 물음 |
-| 예전 일정 옮기기 | 이 브라우저에 로그인 기능 전의 일정이 남아 있으면, 처음 로그인할 때 "예전 일정을 옮길까요?"가 나옴 → `옮기기`(계정 일정과 합침) 또는 `건너뛰기`. 한 브라우저에서 한 번만 물음 |
 | 연·월·주 보기 바꾸기 | 상단 바 오른쪽의 `연` · `월` · `주` 탭 |
 | 기간 넘기기 | 상단 바의 `‹ ›` (연 보기는 한 해, 월 보기는 한 달, 주 보기는 한 주씩). 가운데 이름을 누르면 연도 선택. **오늘**을 누르면 오늘로 돌아가 오늘의 일정 패널을 엶 |
 | 연 보기 방식 바꾸기 | 상단 바의 `가로 스크롤` / `화면 맞춤` (연 보기에만 있음) |
@@ -180,7 +179,6 @@ src/
 │   ├── changes.js             저장 안 한 변경 개수 세기 (저장된 것 ↔ 고치는 중인 것)
 │   ├── storage.js             브라우저 저장소 읽기·쓰기 (깨진 데이터에도 앱이 멈추지 않음)
 │   ├── remotePlanner.js       수파베이스 planner_data 표에서 내 줄 읽기·쓰기 (모양이 이상한 값은 빈 값으로)
-│   ├── migrateLocal.js        브라우저에 남은 예전 일정 세기·계정 일정과 합치기(같은 id는 한 번만)·"이미 물어봄" 표시
 │   ├── authErrors.js          수파베이스 로그인 오류를 한국어 문장으로
 │   └── color.js               일정 색으로 막대의 연한 바탕·짙은 글자색 만들기
 ├── constants/
@@ -240,7 +238,7 @@ App에 남은 것은 여러 훅을 함께 쓰는 일(`오늘` 버튼: 날짜 맞
 | 새 일정의 처음 시각 | `src/utils/timeBlocks.js`의 `nextFreeHour` |
 | 일정 저장 방식 (수파베이스 읽기·쓰기) | `src/utils/remotePlanner.js`, `src/hooks/usePlannerData.js` (표 모양을 바꾸면 `supabase/schema.sql`도) |
 | 로그인 화면·오류 문구 | `src/components/auth/LoginScreen.jsx`, `src/utils/authErrors.js` |
-| 불러오는 중·예전 일정 옮기기 화면 | `src/components/auth/PlannerLoader.jsx` |
+| 불러오는 중 화면 | `src/components/auth/PlannerLoader.jsx` |
 | 상단 바 모양 | `src/components/layout/TopBar.jsx`, `Header.jsx`, `ViewTabs.jsx` |
 | 날짜 칸 모양 | `src/components/calendar/DayCell.jsx` (주 보기는 `WeekView.jsx`) |
 | 팝업 모양·문구 | `src/components/modals/` 안의 해당 파일 |
@@ -255,7 +253,7 @@ App에 남은 것은 여러 훅을 함께 쓰는 일(`오늘` 버튼: 날짜 맞
 | 훅 | 일정 추가·수정·삭제·저장·되돌리기, 모양이 틀린 저장 데이터로 시작, 날짜 끌기 범위 선택, 패널 규칙(두 번째 패널은 하나만·빈 카드 치우기·닫기 전 묻기·삭제 확인), 보기·기간 이동(해 넘김, 주의 해 정하기) | `hooks/*.test.js` |
 | 화면 동작 | 사람이 쓰는 방식 그대로 누르고 끌고 입력해서: 첫 화면, 연·월·주 보기와 기간 넘기기, 일정 만들기, 칸·시간 일정·막대 누르기, 일정 패널(날짜 넘기기·저장 줄의 저장/되돌리기), ★ 표시, 더보기, 수정, 삭제, 접근성 이름 | `App.view` · `App.create` · `App.manage` · `App.a11y` `.test.jsx` |
 | 화면 부품 | 팝업(PopupDialog), 드롭박스(SelectBox), shadcn 부품(button · dialog · select)의 동작 | `components/**/*.test.jsx` |
-| 로그인·수파베이스 | 가짜 수파베이스로: 로그인·가입·로그아웃·틀린 비밀번호·이미 가입한 이메일, 일정 불러오기·다시 시도, 바꾼 칸만 저장·저장 실패와 다시 저장, 예전 일정 옮기기·건너뛰기·합치기 | `components/auth/*.test.jsx`, `utils/remotePlanner` · `migrateLocal` · `authErrors` `.test.js`, `hooks/usePlannerData.test.js` |
+| 로그인·수파베이스 | 가짜 수파베이스로: 로그인·가입·로그아웃·틀린 비밀번호·이미 가입한 이메일, 일정 불러오기·다시 시도, 바꾼 칸만 저장·저장 실패와 다시 저장, 브라우저에 남은 예전 일정은 묻지 않음 | `components/auth/*.test.jsx`, `utils/remotePlanner` · `authErrors` `.test.js`, `hooks/usePlannerData.test.js` |
 | 데이터·설정 | 공휴일 데이터(공식 자료 반영, 표시 이름), 일정 색·바탕 단계 색과 디자인 문서·CSS의 일치, Tailwind·shadcn 설정 | `data/`, `constants/`, `index.css.test.js`, `shadcn-config.test.js` |
 | 공휴일 동기화 도구 | API 요청과 응답 해석 | `scripts/*.test.js` |
 | README | 스크린샷 파일이 실제로 있고 깨지지 않았는지 | `docs/readme-images.test.js` |
@@ -283,9 +281,8 @@ App에 남은 것은 여러 훅을 함께 쓰는 일(`오늘` 버튼: 날짜 맞
 ### 브라우저에 남은 예전 데이터
 
 로그인 기능 전에는 일정이 **브라우저의 `localStorage`**(`planner_events`, `planner_time_blocks`, 더 옛 형식 `planner_daily`)에 저장됐습니다.
-- 처음 로그인할 때 이 데이터가 있으면 계정으로 옮길지 묻습니다. 옮겨도 **브라우저의 데이터는 지우지 않고 백업으로 남깁니다.**
-- 옮겼든 건너뛰었든 한 번 고르면 `planner_migration_done`에 표시해서, 그 브라우저에서는 다시 묻지 않습니다. (다른 계정으로 로그인해도 예전 일정이 섞여 들어가지 않습니다)
-- `localStorage`는 **주소(포트)마다 따로**입니다. 예전 일정이 `localhost:5173`에 있다면 그 주소에서 로그인해야 옮기기 질문이 나옵니다.
+- 이 데이터는 계정(수파베이스)으로 옮기는 일을 끝냈고, 그때 쓰던 "예전 일정을 옮길까요?" 화면은 지웠습니다. (2026-11-21)
+- 브라우저의 데이터는 지우지 않아 **백업으로 남아 있지만, 앱은 더 이상 읽지 않습니다.** `planner_migration_done` 표시도 이제 쓰지 않습니다.
 - 로그인하지 않고 App을 바로 그리는 자동 시험은 지금도 `localStorage`를 씁니다.
 
 ## 알려진 한계
