@@ -41,6 +41,20 @@ describe('useCalendarNav (달력에서 보는 곳)', () => {
     expect(result.current).toMatchObject({ currentYear: 2028, weekStart: '2027-12-26' });
   });
 
+  it('고른 날이 있으면 그 날의 해·달·주로 간다 (연 → 월 → 주)', () => {
+    const { result } = renderHook(() => useCalendarNav());
+    act(() => result.current.changeView('month', '2027-05-08'));
+    expect(result.current).toMatchObject({ view: 'month', currentYear: 2027, currentMonth: 5 });
+    act(() => result.current.changeView('week', '2027-05-08'));
+    expect(result.current).toMatchObject({ view: 'week', currentYear: 2027, weekStart: '2027-05-02' });
+  });
+
+  it('고른 날의 주가 해를 걸치면 보는 해는 그 주의 수요일이 속한 해', () => {
+    const { result } = renderHook(() => useCalendarNav());
+    act(() => result.current.changeView('week', '2027-01-01')); // 일요일 12-27, 수요일 12-30
+    expect(result.current).toMatchObject({ weekStart: '2026-12-27', currentYear: 2026 });
+  });
+
   it('주를 옮기면 보는 해는 그 주의 수요일이 속한 해', () => {
     const { result } = renderHook(() => useCalendarNav());
     act(() => result.current.changeWeek('2026-12-27')); // 수요일 = 12-30

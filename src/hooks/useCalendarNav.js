@@ -20,8 +20,20 @@ export default function useCalendarNav() {
   const isMonthView = view === 'month';
   const isWeekView = view === 'week';
 
-  // 보기를 바꾼다. 보는 해가 올해면 이번 달·이번 주를, 아니면 그 해 1월·첫 주를 보여 준다
-  const changeView = (next) => {
+  // 보기를 바꾼다.
+  //   focusDate  달력에서 고른 날 'YYYY-MM-DD' (일정 패널이 열린 날). 있으면 그 날이 든 해·달·주를 보여 준다
+  //              예: 2027-05-08 → 월 보기 2027년 5월, 주 보기 2027년 5월 2~8일
+  //   없으면     보는 해가 올해면 이번 달·이번 주를, 아니면 그 해 1월·첫 주를 보여 준다
+  const changeView = (next, focusDate = null) => {
+    if (focusDate) {
+      const start = weekStartOf(focusDate);
+      setCurrentMonth(Number(focusDate.slice(5, 7)));
+      setWeekStart(start);
+      // 주 보기의 해는 changeWeek와 같은 약속(그 주의 수요일이 속한 해)을 따른다
+      setCurrentYear(Number((next === 'week' ? addDays(start, 3) : focusDate).slice(0, 4)));
+      setView(next);
+      return;
+    }
     const isThisYear = currentYear === thisYear;
     if (next === 'month' && isThisYear) setCurrentMonth(new Date().getMonth() + 1);
     if (next === 'week') setWeekStart(weekStartOf(isThisYear ? getTodayString() : `${currentYear}-01-01`));

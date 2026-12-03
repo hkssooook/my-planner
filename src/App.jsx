@@ -88,8 +88,9 @@ export default function App({ account = null, initialData = null, persist = null
     // 화면 바탕은 보기 색 5단계 (constants/themes.js의 PAGE_BACKGROUND)
     <div className={`flex flex-col ${PAGE_BACKGROUND[theme]} h-screen overflow-hidden px-3 pt-6 pb-3`}>
       {/* 상단 바: 기간 캡슐 · 연·월·주 탭 · 화면 맞춤 · 새 일정 */}
+      {/* 연·월·주 탭을 누르면 일정 패널이 열린 날(달력에서 누른 날)을 기준으로 그 달·그 주를 보여 준다 */}
       <TopBar
-        nav={nav}
+        nav={{ ...nav, changeView: (next) => nav.changeView(next, panel?.date ?? null) }}
         isWrapMode={isWrapMode}
         onWrapModeChange={setIsWrapMode}
         onToday={goToToday}
