@@ -1,8 +1,9 @@
-import { LogOut, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import ViewModeToggle from '../calendar/ViewModeToggle';
 import Header from './Header';
+import ProfileMenu from './ProfileMenu';
 import ViewTabs from './ViewTabs';
 
 // 상단 바 한 줄: 왼쪽은 기간 캡슐, 오른쪽 끝은 연·월·주 탭, (연 보기만) 보기 방식 탭, "새 일정" 버튼
@@ -10,7 +11,7 @@ import ViewTabs from './ViewTabs';
 //   isWrapMode        연 보기의 화면 맞춤 여부,  onWrapModeChange  바꿀 때
 //   onToday           "오늘" 버튼
 //   onNewEvent        "새 일정" 버튼
-//   account           로그인한 사람 { email, onSignOut }. 있으면 맨 오른쪽에 이메일과 [로그아웃]을 보여 준다
+//   account           로그인한 사람 { email, onSignOut }. 있으면 맨 오른쪽에 프로필 버튼(사람 아이콘)을 보여 준다 (ProfileMenu)
 export default function TopBar({ nav, isWrapMode, onWrapModeChange, onToday, onNewEvent, account = null }) {
   const { view, isMonthView, isWeekView, theme, currentYear, currentMonth, weekStart } = nav;
 
@@ -32,15 +33,8 @@ export default function TopBar({ nav, isWrapMode, onWrapModeChange, onToday, onN
         <Button className="h-10 rounded-full px-4 font-semibold" onClick={onNewEvent}>
           <Plus aria-hidden="true" />새 일정
         </Button>
-        {/* 계정: 이메일(길면 줄여서, 마우스를 올리면 전체) + 로그아웃 */}
-        {account && (
-          <div className="flex items-center gap-2 rounded-full bg-card pl-4 pr-1 h-10">
-            <span className="max-w-48 truncate text-sm text-foreground" title={account.email}>{account.email}</span>
-            <Button variant="secondary" className="h-8 rounded-full px-3" onClick={account.onSignOut}>
-              <LogOut aria-hidden="true" />로그아웃
-            </Button>
-          </div>
-        )}
+        {/* 계정: 사람 아이콘. 마우스를 올리면 이메일, 누르면 이메일과 [로그아웃] */}
+        {account && <ProfileMenu email={account.email} onSignOut={account.onSignOut} />}
       </div>
     </div>
   );
