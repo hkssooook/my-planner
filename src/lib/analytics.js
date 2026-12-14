@@ -20,4 +20,6 @@ export function initAnalytics() {
     autocapture: false,
     remoteConfig: { fetchRemoteConfig: false },
   });
+  // 방문 수를 세기 위한 기록. 페이지 주소·제목 없이 "앱을 열었다"는 사실만 보낸다.
+  amplitude.track('App Opened');
 }

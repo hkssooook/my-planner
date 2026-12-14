@@ -16,7 +16,7 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-test('직접 보낸 이벤트만 나가고, 자동 수집과 원격 설정은 꺼져 있다', async () => {
+test('앱 열림과 직접 보낸 이벤트만 나가고, 자동 수집과 원격 설정은 꺼져 있다', async () => {
   const { amplitude, initAnalytics } = await import('./analytics');
   initAnalytics();
   amplitude.track('Schedule Created');
@@ -24,7 +24,7 @@ test('직접 보낸 이벤트만 나가고, 자동 수집과 원격 설정은 �
   await amplitude.flush().promise;
 
   const events = requests.filter((r) => r.body).flatMap((r) => JSON.parse(r.body).events ?? []);
-  expect(events.map((e) => e.event_type)).toEqual(['Schedule Created']);
+  expect(events.map((e) => e.event_type)).toEqual(['App Opened', 'Schedule Created']);
   expect(events[0].user_id).toBeUndefined();
   expect(requests.filter((r) => r.url.includes('/config/'))).toEqual([]);
 });
