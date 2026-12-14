@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { addDays, getTodayString } from '../utils/date';
 import { nextFreeHour } from '../utils/timeBlocks';
 import useDragSelect from './useDragSelect';
+import { amplitude } from '../lib/analytics';
 
 // 오른쪽 패널들과 확인 팝업이 언제 열리고 닫히는지 정하는 훅.
 // 데이터를 바꾸는 일은 usePlannerData가 하고, 이 훅은 "무엇이 열려 있는가"만 기억한다.
@@ -89,6 +90,8 @@ export default function usePanels(data) {
   const saveNewEvent = (result) => {
     if (result.kind === 'timed') commitAddTimeBlock(newDraft.date, result.block);
     else commitAddEvent(result.event);
+    // 일정 이름 같은 내용은 보내지 않고, "새 일정을 저장했다"는 사실만 기록한다
+    amplitude.track('Schedule Created');
     closeNewEvent();
   };
 

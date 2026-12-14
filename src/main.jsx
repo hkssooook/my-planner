@@ -4,6 +4,9 @@ import './index.css'
 import App from './App.jsx'
 import AuthGate from './components/auth/AuthGate.jsx'
 import PlannerLoader from './components/auth/PlannerLoader.jsx'
+import { initAnalytics } from './lib/analytics'
+
+initAnalytics()
 
 // 1) 문지기(AuthGate)가 로그인했는지 본다
 // 2) 로그인했으면 PlannerLoader가 그 사람의 일정을 수파베이스에서 가져온다
