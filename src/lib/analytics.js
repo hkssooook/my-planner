@@ -8,6 +8,9 @@ import { createInstance } from '@amplitude/unified';
 
 export const amplitude = createInstance();
 
+// 내 컴퓨터에서 개발하며 여는 주소들. 여기서는 아무 기록도 보내지 않는다.
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+
 export function initAnalytics() {
   const apiKey = import.meta.env.VITE_AMPLITUDE_API_KEY;
   if (!apiKey) {
@@ -19,6 +22,8 @@ export function initAnalytics() {
     serverZone: 'US',
     autocapture: false,
     remoteConfig: { fetchRemoteConfig: false },
+    // 내 컴퓨터에서 열었으면 전송을 끈다. 아래와 다른 파일의 track(...)이 모두 나가지 않는다.
+    optOut: LOCAL_HOSTS.includes(window.location.hostname),
   });
   // 방문 수를 세기 위한 기록. 페이지 주소·제목 없이 "앱을 열었다"는 사실만 보낸다.
   amplitude.track('App Opened');
