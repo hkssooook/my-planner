@@ -3,6 +3,7 @@ import { STORAGE_KEYS, loadJSON, saveJSON } from '../utils/storage';
 import { migrateDailyToBlocks, sortBlocks } from '../utils/timeBlocks';
 import { todosOf } from '../utils/todos';
 import { countChanges } from '../utils/changes';
+import { amplitude } from '../lib/analytics';
 
 const isPlainObject = (value) => !!value && typeof value === 'object' && !Array.isArray(value);
 
@@ -177,6 +178,11 @@ export default function usePlannerData({ initialData = null, persist = null } = 
       setTimeBlocks(blocksToSave);
     }
     write({ events, timeBlocks: blocksToSave });
+    // 이번 저장으로 새로 생기는 시간 일정(시간표에서 끌어 만든 것)마다 한 번씩 기록한다. 이름·시간 같은 내용은 보내지 않는다.
+    Object.entries(blocksToSave).forEach(([date, blocks]) => {
+      const savedIds = new Set((savedTimeBlocks[date] || []).map((block) => block.id));
+      blocks.filter((block) => !savedIds.has(block.id)).forEach(() => amplitude.track('Schedule Created'));
+    });
     setSavedEvents(events);
     setSavedTimeBlocks(blocksToSave);
   };

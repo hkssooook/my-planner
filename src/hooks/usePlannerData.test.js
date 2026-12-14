@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import usePlannerData from './usePlannerData';
+import { amplitude } from '../lib/analytics';
 import { addTodo, setTodoDone } from '../utils/todos';
 
 // id는 "일정을 만든 순간의 시각"으로 만들어지므로, 시계를 고정해서 시험 결과가 매번 같게 한다.
@@ -525,5 +526,48 @@ describe('수파베이스에 저장 (initialData · persist를 넘긴 경우)', 
     expect(persist).toHaveBeenLastCalledWith({ events: result.current.savedEvents, timeBlocks: {} });
     expect(result.current.savedEvents.map((e) => e.title)).toEqual(['올릴 일정']);
     expect(result.current.saveFailed).toBe(false);
+  });
+});
+
+describe('Amplitude 기록: 시간표에서 만든 일정', () => {
+  const date = '2026-01-05';
+  const newBlock = (id) => ({ id, start: '09:00', end: '10:00', content: '회의', color: '#22C55E', is_important: false });
+  const setup = (timeBlocks = {}) => {
+    const track = vi.spyOn(amplitude, 'track').mockImplementation(() => {});
+    const { result } = renderHook(() => usePlannerData({ initialData: { events: [], timeBlocks }, persist: async () => {} }));
+    return { track, result };
+  };
+
+  it('저장할 때 새 일정마다 한 번씩, 내용 없이 기록한다', async () => {
+    const { track, result } = setup();
+    act(() => result.current.addTimeBlock(date, newBlock('a')));
+    act(() => result.current.addTimeBlock(date, newBlock('b')));
+    expect(track).not.toHaveBeenCalled();
+
+    await act(async () => result.current.save());
+    expect(track.mock.calls).toEqual([['Schedule Created'], ['Schedule Created']]);
+
+    await act(async () => result.current.save());
+    expect(track).toHaveBeenCalledTimes(2);
+  });
+
+  it('기존 일정을 고치거나, 저장 전에 지우거나 되돌린 것은 기록하지 않는다', async () => {
+    const { track, result } = setup({ [date]: [newBlock('old')] });
+    act(() => result.current.changeTimeBlock(date, 'old', { content: '바뀐 이름' }));
+    act(() => result.current.addTimeBlock(date, newBlock('a')));
+    act(() => result.current.removeTimeBlock(date, 'a'));
+    await act(async () => result.current.save());
+
+    act(() => result.current.addTimeBlock(date, newBlock('b')));
+    act(() => result.current.revert());
+    await act(async () => result.current.save());
+    expect(track).not.toHaveBeenCalled();
+  });
+
+  it('새 일정 패널로 바로 저장한 일정은 다음 저장 때 다시 세지 않는다', async () => {
+    const { track, result } = setup();
+    await act(async () => result.current.commitAddTimeBlock(date, newBlock('a')));
+    await act(async () => result.current.save());
+    expect(track).not.toHaveBeenCalled();
   });
 });
