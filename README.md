@@ -40,11 +40,11 @@ Vercel을 통해 배포했으며, 아래 주소에서 서비스를 이용할 수
 - **연 보기**: 고른 해와 다음 해를 이어서 보여 줍니다(파랑). 상단 바의 `가로 스크롤` / `화면 맞춤`으로 보는 방식을 고릅니다(연 보기에만 있음).
 - **월 보기**: `월` 탭을 누르면 한 달이 일요일부터 시작하는 7칸 × 5~6주로 보입니다(앰버). 날짜 칸은 연 보기와 같은 부품이라 일정 막대·할 일 알약·누르기·끌기가 똑같이 됩니다.
 - **주 보기 (보드형)**: `주` 탭을 누르면 일요일부터 토요일까지 요일마다 한 칸인 보드가 보입니다(민트). 칸마다 머리(요일·날짜, 오늘은 파랑 동그라미, 할 일 알약) 아래에 기간·종일 막대와 시간 일정 카드가 시작 시각 순서로 쌓입니다. 머리를 누르면 그날 패널, 막대·카드를 누르면 상세 패널이 열리고, 칸 맨 아래 `+ 일정 더하기`로 그날의 새 일정 패널(시간 일정)을 엽니다. 시각을 끌어 바꾸는 일은 일정 패널의 `시간표`에서 합니다.
-- **보기를 바꿀 때**: 보는 해가 올해면 이번 달·이번 주를, 다른 해면 그 해 1월·첫 주를 보여 줍니다.
+- **보기를 바꿀 때**: 일정 패널이 열려 있으면 그날이 든 달·주를 보여 줍니다. 닫혀 있으면 보는 해가 올해면 이번 달·이번 주를, 다른 해면 그 해 1월·첫 주를 보여 줍니다.
 
 ### 상단 바와 요약 줄
 
-- **상단 바**: 왼쪽 흰 캡슐에 `‹ 기간 ›`과 `오늘`, 오른쪽에 `[● 연 | ● 월 | ● 주]` 보기 탭(점 색 = 보기 색), (연 보기만) `가로 스크롤 / 화면 맞춤`, `새 일정` 버튼이 있습니다.
+- **상단 바**: 왼쪽 흰 캡슐에 `‹ 기간 ›`과 `오늘`, 오른쪽에 `[● 연 | ● 월 | ● 주]` 보기 탭(점 색 = 보기 색), (연 보기만) `가로 스크롤 / 화면 맞춤`, `새 일정` 버튼, 프로필 버튼(사람 아이콘: 내 이메일과 `로그아웃`)이 있습니다.
   - `‹ ›`는 보기에 따라 한 해 · 한 달 · 한 주씩 넘깁니다. 가운데 이름을 누르면 연도를 고릅니다(올해 기준 −1년 ~ +3년).
   - `오늘`은 올해·이번 달·이번 주로 돌아가 오늘의 일정 패널을 열고, 오늘 칸이 보이게 스크롤합니다.
   - `새 일정`은 열려 있는 날(없으면 오늘)의 새 일정 패널을 엽니다.
@@ -87,22 +87,14 @@ Vercel을 통해 배포했으며, 아래 주소에서 서비스를 이용할 수
 필요한 것: [Node.js](https://nodejs.org) **20.19 이상** 또는 **22.12 이상** (Vite 8의 요구 사항입니다).
 자동 시험(`npm test`)까지 돌리려면 **22.22.2 이상** 또는 **24.15 이상**이 필요합니다 (시험용 도구 jsdom의 요구 사항입니다).
 
-### 처음 한 번: 수파베이스 준비
+### 처음 한 번: 수파베이스 연결
 
-일정과 로그인은 수파베이스가 맡습니다. 무료 플랜으로 충분합니다.
+로그인과 일정 저장은 수파베이스(무료 플랜으로 충분)가 맡습니다.
 
-1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다. (지역은 Seoul 추천, "Enable automatic RLS"는 켜도 됩니다)
-2. 대시보드 **SQL Editor → New query**에 [`supabase/schema.sql`](supabase/schema.sql) 내용을 통째로 붙여 넣고 **Run**을 누릅니다. 일정 표(`planner_data`)와 "자기 데이터만 읽고 쓰기" 규칙이 만들어집니다. 여러 번 실행해도 괜찮습니다.
-3. `.env.example`을 복사해 `.env`를 만들고(`cp .env.example .env`), 아래 두 줄을 채웁니다. 값은 대시보드 위쪽 **Connect** 버튼(또는 **Project Settings → Data API / API**)에 있습니다.
-   ```
-   VITE_SUPABASE_URL=https://프로젝트번호.supabase.co        # 대시보드 주소가 아니라 .supabase.co로 끝나는 주소
-   VITE_SUPABASE_ANON_KEY=sb_publishable_...                 # anon public 또는 Publishable key
-   ```
-   - `service_role` / `secret` 키는 **넣지 않습니다.** 모든 잠금을 무시하는 관리자 키입니다.
-   - `.env`는 git에 올라가지 않습니다. 값을 채팅이나 문서에 붙여 넣지 않습니다.
-4. (선택) **Authentication → Sign In / Providers → Email**의 **Confirm email**이 켜져 있으면, 가입한 뒤 받은 메일의 링크를 눌러야 로그인할 수 있습니다. 혼자 시험할 때는 꺼 두면 편합니다.
+1. [supabase.com](https://supabase.com)에서 프로젝트를 만들고, SQL Editor에서 [`supabase/schema.sql`](supabase/schema.sql)을 실행합니다.
+2. `cp .env.example .env`로 `.env`를 만들고 `VITE_SUPABASE_URL`과 `VITE_SUPABASE_ANON_KEY`를 채웁니다. `service_role` / `secret` 키는 관리자 키이므로 **넣지 않습니다.**
 
-`.env`가 비어 있으면 앱은 로그인 화면 대신 "수파베이스 연결 정보가 없어요" 안내를 보여 줍니다.
+자세한 순서와 운영 방법은 [docs/supabase.md](docs/supabase.md)에 있습니다.
 
 ### 켜기
 
@@ -130,7 +122,8 @@ npm run dev        # 개발 서버 실행 → 터미널에 나오는 주소(보�
 | 하고 싶은 일 | 방법 |
 |---|---|
 | 회원가입 / 로그인 | 첫 화면에서 이메일과 비밀번호(6자 이상)로 로그인. 처음이면 아래 `회원가입`을 눌러 계정을 만듦. 로그인은 새로 고쳐도 유지됨 |
-| 로그아웃 | 상단 바 맨 오른쪽 내 이메일 옆의 `로그아웃`. 저장 안 한 변경이 있으면 한 번 물음 |
+| 비밀번호 찾기 | 로그인 화면의 `비밀번호를 잊으셨나요?` → 이메일 입력 → 받은 메일의 링크를 눌러 새 비밀번호 정하기 |
+| 로그아웃 | 상단 바 맨 오른쪽 사람 아이콘을 누르면 나오는 `로그아웃`. 저장 안 한 변경이 있으면 한 번 물음 |
 | 연·월·주 보기 바꾸기 | 상단 바 오른쪽의 `연` · `월` · `주` 탭 |
 | 기간 넘기기 | 상단 바의 `‹ ›` (연 보기는 한 해, 월 보기는 한 달, 주 보기는 한 주씩). 가운데 이름을 누르면 연도 선택. **오늘**을 누르면 오늘로 돌아가 오늘의 일정 패널을 엶 |
 | 연 보기 방식 바꾸기 | 상단 바의 `가로 스크롤` / `화면 맞춤` (연 보기에만 있음) |
@@ -151,16 +144,18 @@ src/
 ├── main.jsx                   앱의 시작점: 로그인 문지기(AuthGate) → 일정 불러오기(PlannerLoader) → 플래너(App)
 ├── App.jsx                    훅 세 개에서 데이터·규칙을 받아 화면 덩어리를 잇는 곳 (약 220줄)
 ├── hooks/                     규칙: "무엇을 기억하고, 누르면 무엇이 바뀌나"
-│   ├── useAuth.js             지금 누가 로그인해 있나, 로그인·가입·로그아웃 (수파베이스)
+│   ├── useAuth.js             지금 누가 로그인해 있나, 로그인·가입·로그아웃·비밀번호 재설정 (수파베이스)
 │   ├── usePlannerData.js      일정 데이터 두 벌(저장된 것·고치는 중인 것)을 들고 추가·수정·삭제·저장·되돌리기를 맡음. 로그인했으면 수파베이스에, 아니면(시험) 브라우저에 저장
 │   ├── usePanels.js           오른쪽 패널들과 확인 팝업이 언제 열리고 닫히는지 (두 번째 패널은 하나만, 빈 카드 치우기, 닫기 전 묻기)
 │   ├── useCalendarNav.js      달력에서 보는 곳: 보기(연·월·주)와 보는 해·달·주, 보기를 바꾸거나 넘길 때의 규칙
 │   └── useDragSelect.js       날짜를 끌어서 범위를 고르는 동작
 ├── components/                화면 부품
-│   ├── auth/AuthGate.jsx          로그인 문지기: 로그인했으면 플래너, 아니면 로그인 화면
-│   ├── auth/LoginScreen.jsx       로그인·회원가입 화면 (이메일·비밀번호)
-│   ├── auth/PlannerLoader.jsx     로그인한 사람의 일정을 수파베이스에서 불러오기(불러오는 중·다시 시도), 예전 일정 옮길지 묻기
-│   ├── layout/TopBar.jsx          상단 바 한 줄: 기간 캡슐 · 연·월·주 탭 · 화면 맞춤 · 새 일정 버튼 · 내 이메일과 로그아웃
+│   ├── auth/AuthGate.jsx          로그인 문지기: 로그인했으면 플래너, 아니면 로그인 화면, 재설정 링크로 왔으면 새 비밀번호 화면
+│   ├── auth/LoginScreen.jsx       로그인·회원가입·비밀번호 찾기 화면
+│   ├── auth/ResetPasswordScreen.jsx  새 비밀번호 정하기 화면 (재설정 메일의 링크로 들어왔을 때)
+│   ├── auth/PlannerLoader.jsx     로그인한 사람의 일정을 수파베이스에서 불러오기(불러오는 중·다시 시도)
+│   ├── layout/TopBar.jsx          상단 바 한 줄: 기간 캡슐 · 연·월·주 탭 · 화면 맞춤 · 새 일정 버튼 · 프로필 버튼
+│   ├── layout/ProfileMenu.jsx     프로필 버튼(사람 아이콘): 누르면 내 이메일과 로그아웃
 │   ├── layout/Header.jsx          상단 바 왼쪽의 흰 캡슐: ‹ 기간 이름(연도 선택) › · 오늘 + "연간 플래너" 부제목
 │   ├── layout/ViewTabs.jsx        상단 바의 [연 | 월 | 주] 보기 탭 (보기 색 점)
 │   ├── layout/SummaryRow.jsx      요약 줄 카드 세 장 (할 일 · 7일 이내 주요 일정 · 못 끝낸 일)
@@ -176,7 +171,7 @@ src/
 │   ├── modals/                    팝업: 삭제 확인(DeleteConfirmModal) / 저장 안 한 채 닫을 때 묻기(UnsavedCloseModal)
 │   ├── common/                    공통 부품: PopupDialog(모든 팝업의 shadcn Dialog 한 겹) · SaveBar(패널 저장 줄) · ColorPicker · SelectBox(시각 고르기 드롭박스) · TodoCount("3 / 7") · TodoPill(할 일 알약)
 │   ├── ui/                        shadcn이 만들어 준 부품: button · dialog · select · tabs · popover
-│   └── icons/                     X(삭제), ★ 아이콘
+│   └── icons/                     X(삭제), ★, 사람(프로필) 아이콘
 ├── utils/                     계산: 화면과 상관없는 함수
 │   ├── date.js                날짜 계산 (한 달의 일수, 요일, 올해, 연도 목록, 날짜 넘기기, 주의 일요일, 며칠째, 짧은 날짜 표기)
 │   ├── timeBlocks.js          시간 일정 카드(시작~끝): 30분 칸 번호 ↔ 시각, 겹침 검사, 옮기기·늘이기 범위, 새 일정의 처음 시각(다음 빈 1시간), 옛 "몇 시 칸" 데이터 변환
@@ -193,13 +188,15 @@ src/
 │   └── calendar.js            요일 이름, 연도 선택 범위(YEAR_RANGE)
 ├── lib/utils.js               cn(): 여러 클래스 이름을 합치고 충돌을 정리하는 도우미 (shadcn)
 ├── lib/supabase.js            수파베이스와 통하는 연결 하나 (.env의 주소·공개 키로 만듦)
+├── lib/analytics.js           사용 기록(Amplitude) 설정: 앱 열림·새 일정 저장 수만 셈
 ├── data/                      공휴일: holidays.generated.json(공식 API에서 받아 온 원본) + holidays.js(앱이 읽는 곳, 표시 이름 보정)
 ├── index.css                  Tailwind 4 설정 + shadcn 기본 테마(색·모서리 변수) + 바탕 단계 색 변수(--surface-<색>-1~5)
 ├── shadcn.css                 shadcn 부품이 쓰는 Tailwind 규칙 (shadcn 패키지에서 복사해 온 파일)
 └── test/                      시험 공통 설정(setup.js)과 도우미(helpers.jsx, 가짜 수파베이스 fakeSupabase.js)
 
 supabase/schema.sql            수파베이스에 일정 표와 "자기 데이터만" 규칙(RLS)을 만드는 SQL (SQL Editor에서 실행)
-docs/                          문서(design-tokens.md 색·디자인 규정, holiday-data.md 공휴일 갱신 방법), README 스크린샷(images/)과 그 시험
+supabase/demo-seed.sql         데모 계정을 오늘 기준 예시 일정으로 되돌리는 SQL
+docs/                          문서(design-tokens.md 색·디자인 규정, holiday-data.md 공휴일 갱신 방법, supabase.md 수파베이스 준비와 관리), README 스크린샷(images/)과 그 시험
 scripts/                       공휴일 동기화 도구와 그 시험
 ```
 
@@ -224,7 +221,7 @@ App에 남은 것은 여러 훅을 함께 쓰는 일(`오늘` 버튼: 날짜 맞
 
 ### 그 밖의 파일
 
-- `scripts/`는 앱이 아니라 내 컴퓨터에서 돌리는 도구 스크립트(공휴일 동기화)이고, 앱 배포물에는 들어가지 않습니다. `.env.example`은 공휴일 인증키와 수파베이스 주소·키를 적는 `.env` 파일의 견본입니다. (진짜 `.env`는 git에 올라가지 않습니다)
+- `scripts/`는 앱이 아니라 내 컴퓨터에서 돌리는 도구 스크립트(공휴일 동기화)이고, 앱 배포물에는 들어가지 않습니다. `.env.example`은 공휴일 인증키, 수파베이스 주소·키, Amplitude 키를 적는 `.env` 파일의 견본입니다. (진짜 `.env`는 git에 올라가지 않습니다)
 - 프로젝트 맨 위의 `components.json`은 shadcn 설정(스타일 `base-nova`, JavaScript, 기준 색 `neutral`)이고, `jsconfig.json`은 `@/`가 `src/` 폴더를 가리키게 하는 경로 별칭입니다.
 - 시험 파일(`*.test.js`, `*.test.jsx`)은 시험하는 파일 바로 옆에 있습니다. 예를 들어 `hooks/usePanels.js`의 시험은 `hooks/usePanels.test.js`입니다.
 
@@ -243,7 +240,7 @@ App에 남은 것은 여러 훅을 함께 쓰는 일(`오늘` 버튼: 날짜 맞
 | 요약 줄이 세는 범위·숫자 | `src/utils/summary.js` |
 | 새 일정의 처음 시각 | `src/utils/timeBlocks.js`의 `nextFreeHour` |
 | 일정 저장 방식 (수파베이스 읽기·쓰기) | `src/utils/remotePlanner.js`, `src/hooks/usePlannerData.js` (표 모양을 바꾸면 `supabase/schema.sql`도) |
-| 로그인 화면·오류 문구 | `src/components/auth/LoginScreen.jsx`, `src/utils/authErrors.js` |
+| 로그인·새 비밀번호 화면, 오류 문구 | `src/components/auth/LoginScreen.jsx`, `ResetPasswordScreen.jsx`, `src/utils/authErrors.js` |
 | 불러오는 중 화면 | `src/components/auth/PlannerLoader.jsx` |
 | 상단 바 모양 | `src/components/layout/TopBar.jsx`, `Header.jsx`, `ViewTabs.jsx` |
 | 날짜 칸 모양 | `src/components/calendar/DayCell.jsx` (주 보기는 `WeekView.jsx`) |
@@ -269,34 +266,13 @@ App에 남은 것은 여러 훅을 함께 쓰는 일(`오늘` 버튼: 날짜 맞
 
 ## 데이터 저장
 
-일정은 수파베이스의 **`planner_data` 표 하나**에 **한 사람 = 한 줄**로 저장됩니다. ([`supabase/schema.sql`](supabase/schema.sql))
-
-| 칸 | 담는 것 |
-|---|---|
-| `user_id` | 누구의 일정인지. 수파베이스가 관리하는 유저 표(`auth.users`)의 번호 |
-| `events` (jsonb) | 기간·종일 일정 목록 `[{ id, title, start_date, end_date, color, todos? }]` |
-| `time_blocks` (jsonb) | 날짜별 시간 일정 카드 `{ "2026-01-05": [{ id, start, end, content, color, is_important, todos? }] }` |
-| `updated_at` | 마지막으로 저장한 시각 |
-
-- **자기 줄만 읽고 쓸 수 있습니다.** 표에 RLS 규칙이 걸려 있어서, 로그인한 사람은 `user_id`가 자기 번호인 줄만 다룰 수 있고 로그인하지 않으면 아무것도 읽거나 쓸 수 없습니다.
-- `저장`을 누르면 내 줄을 통째로 바꿉니다. 새 일정 패널의 `저장`과 삭제 `확인`은 바뀐 칸(`events` 또는 `time_blocks`)만 씁니다.
+- 일정은 수파베이스의 `planner_data` 표에 **한 사람 = 한 줄**로 저장되고, RLS 규칙으로 **자기 줄만 읽고 쓸 수 있습니다.** 표 모양은 [docs/supabase.md](docs/supabase.md)에 있습니다.
 - 저장에 실패하면(인터넷 끊김 등) 상단 바 아래에 **"저장하지 못했어요 [다시 저장]"** 줄이 뜹니다. 그 상태로 창을 닫거나 로그아웃하려 하면 경고합니다.
-- 불러온 값의 모양이 이상하면 앱은 멈추지 않고 빈 일정으로 시작합니다.
-- 가입한 사람 목록은 대시보드 **Authentication → Users**에서 봅니다. (Table Editor는 기본으로 `public` 영역만 보여 줘서 유저 표가 나오지 않습니다.) 비밀번호는 암호화되어 있어 볼 수 없습니다.
-
-### 브라우저에 남은 예전 데이터
-
-로그인 기능 전에는 일정이 **브라우저의 `localStorage`**(`planner_events`, `planner_time_blocks`, 더 옛 형식 `planner_daily`)에 저장됐습니다.
-- 이 데이터는 계정(수파베이스)으로 옮기는 일을 끝냈고, 그때 쓰던 "예전 일정을 옮길까요?" 화면은 지웠습니다. (2026-11-21)
-- 브라우저의 데이터는 지우지 않아 **백업으로 남아 있지만, 앱은 더 이상 읽지 않습니다.** `planner_migration_done` 표시도 이제 쓰지 않습니다.
-- 로그인하지 않고 App을 바로 그리는 자동 시험은 지금도 `localStorage`를 씁니다.
+- **사용 기록**: Amplitude로 "앱 열림"과 "새 일정 저장" 두 가지 이벤트만 기록합니다. 일정 내용은 보내지 않고, 화면 녹화와 자동 수집은 꺼 두었으며, `localhost`에서는 아무것도 보내지 않습니다. 키(`VITE_AMPLITUDE_API_KEY`)가 없어도 앱은 그대로 동작합니다.
 
 ## 알려진 한계
 
 - **두 기기에서 동시에 고치면 나중에 저장한 쪽이 이깁니다.** 일정 전체를 한 줄에 통째로 저장하기 때문에, 노트북에 플래너를 켜 둔 채 휴대폰에서 일정을 더하고 노트북에서 `저장`을 누르면 휴대폰에서 더한 일정이 덮어써집니다. 다른 기기에서 고쳤다면 새로 고친 뒤 쓰세요.
-- **수파베이스 무료 플랜**은 1주일 동안 쓰지 않으면 프로젝트가 잠시 멈춥니다(데이터는 남고, 대시보드에서 Restore로 다시 켬). 자동 백업도 없습니다.
-- **앱 주소를 아는 사람은 누구나 가입할 수 있습니다.** 남의 일정은 볼 수 없지만, 정한 사람만 쓰게 하려면 **Authentication → Sign In / Providers**에서 "Allow new users to sign up"을 끄고 **Authentication → Users → Add user**로 직접 추가합니다. (지금은 내 컴퓨터의 `localhost`에서만 켜집니다)
-- 비밀번호 찾기(재설정)는 아직 없습니다. 필요하면 대시보드 **Authentication → Users**에서 그 사람에게 재설정 메일을 보낼 수 있습니다.
 - **공휴일은 2025~2028년만 표시됩니다.** 2029년 이후는 공식 API에 아직 없어서 공휴일 이름이 나오지 않습니다. 해마다 6월 말 이후에 `npm run sync-holidays`로 새 연도를 받아 와야 합니다. ([docs/holiday-data.md](docs/holiday-data.md))
 - 공휴일 이름은 공식 API가 준 그대로라 길거나 낯설 수 있습니다. (`대체공휴일(삼일절)`, 선거일 등. 긴 이름은 칸에서 잘리고 마우스를 올리면 전체가 보입니다.)
 - 날짜 끌어 고르기와 시간표 끌기는 **마우스 기준**입니다. 터치 화면에서 끄는 동작은 지원하지 않습니다.
@@ -306,7 +282,7 @@ App에 남은 것은 여러 훅을 함께 쓰는 일(`오늘` 버튼: 날짜 맞
 
 ## 기술 스택
 
-React 19 · Vite 8 · Tailwind CSS 4 · shadcn/ui (base-nova, Base UI) · lucide 아이콘 · Supabase (로그인 · PostgreSQL 데이터베이스, `@supabase/supabase-js`) · ESLint · Vitest + Testing Library (시험)
+React 19 · Vite 8 · Tailwind CSS 4 · shadcn/ui (base-nova, Base UI) · lucide 아이콘 · Supabase (로그인 · PostgreSQL 데이터베이스, `@supabase/supabase-js`) · Amplitude (사용 기록) · ESLint · Vitest + Testing Library (시험)
 
 ## 개발 규칙
 
